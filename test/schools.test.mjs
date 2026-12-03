@@ -89,8 +89,9 @@ test('same user/dish/day ratings toggle independently in two servers and persona
 });
 test('Worker initializes scoped ratings through its D1 binding once and preserves existing rows',async()=>{
  const {default:worker}=await import('../src/worker.mjs');const db=new DatabaseSync(':memory:');let calls=0;
- const env={DB:{async exec(sql){calls++;db.exec(sql);return {}}}};
+ const env={DB:{prepare(sql){return db.prepare(sql)},async batch(statements){calls++;return statements.map(statement=>statement.run())}}};
  assert.equal((await worker.fetch(new Request('https://bot.example/'),env,{})).status,200);
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM vote_blocks').get().n,0);
  db.exec("INSERT INTO vote_scope_states VALUES('guild:a','sps','chicken','2026-10-07','123',1)");
  await worker.fetch(new Request('https://bot.example/'),env,{});assert.equal(calls,1);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM vote_scope_states').get().n,1);db.close();
 });
