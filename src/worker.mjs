@@ -9,6 +9,7 @@ import {school} from './schools.mjs';
 import {bindingFor} from './setup.mjs';
 import {ratedPayload, vote, refreshRatings} from './ratings.mjs';
 import {recentVoteMessages} from './votes.mjs';
+import {VOTE_ACCESS_SCHEMA, changeVoteAccess, voteAccessCommand} from './vote-access.mjs';
 import {MEALS, localTime, scheduledMeal, queryDate, defaultQueryMeal, defaultQueryDate, greeting, loadMenu, payload} from './menu.mjs';
 const API = 'https://discord.com/api/v10';
 const json = value => Response.json(value);
@@ -117,7 +118,7 @@ export async function sendScheduled(env, now = new Date()) {
 const scopeSchemaReady=new WeakMap();
 async function ensureScopeSchema(env){
  if(!env.DB?.exec)return;
- if(!scopeSchemaReady.has(env.DB)){const pending=env.DB.exec(QUERY_SCHEMA+'CREATE TABLE IF NOT EXISTS vote_click_times(scope_id TEXT NOT NULL,school TEXT NOT NULL,dish TEXT NOT NULL,serving_date TEXT NOT NULL,user_id TEXT NOT NULL,clicked_at INTEGER NOT NULL,clicked_date TEXT NOT NULL,PRIMARY KEY(scope_id,school,dish,serving_date,user_id));CREATE TABLE IF NOT EXISTS vote_scope_states(scope_id TEXT NOT NULL,school TEXT NOT NULL,dish TEXT NOT NULL,serving_date TEXT NOT NULL,user_id TEXT NOT NULL,value INTEGER NOT NULL CHECK(value IN(-1,0,1,2)),PRIMARY KEY(scope_id,school,dish,serving_date,user_id));CREATE TABLE IF NOT EXISTS school_selections(scope_id TEXT PRIMARY KEY,schools TEXT NOT NULL);').catch(error=>{scopeSchemaReady.delete(env.DB);throw error});scopeSchemaReady.set(env.DB,pending);}
+ if(!scopeSchemaReady.has(env.DB)){const pending=env.DB.exec(QUERY_SCHEMA+VOTE_ACCESS_SCHEMA+'CREATE TABLE IF NOT EXISTS vote_click_times(scope_id TEXT NOT NULL,school TEXT NOT NULL,dish TEXT NOT NULL,serving_date TEXT NOT NULL,user_id TEXT NOT NULL,clicked_at INTEGER NOT NULL,clicked_date TEXT NOT NULL,PRIMARY KEY(scope_id,school,dish,serving_date,user_id));CREATE TABLE IF NOT EXISTS vote_scope_states(scope_id TEXT NOT NULL,school TEXT NOT NULL,dish TEXT NOT NULL,serving_date TEXT NOT NULL,user_id TEXT NOT NULL,value INTEGER NOT NULL CHECK(value IN(-1,0,1,2)),PRIMARY KEY(scope_id,school,dish,serving_date,user_id));CREATE TABLE IF NOT EXISTS school_selections(scope_id TEXT PRIMARY KEY,schools TEXT NOT NULL);').catch(error=>{scopeSchemaReady.delete(env.DB);throw error});scopeSchemaReady.set(env.DB,pending);}
  await scopeSchemaReady.get(env.DB);
 }
 // Acknowledge slow work before menu requests or database updates.
@@ -181,6 +182,12 @@ export default {
     let i; try { i = JSON.parse(body); } catch { return new Response('Bad JSON', {status:400}); }
     if (i.type === 1) return json({type:1});
     if (i.application_id !== env.DISCORD_APPLICATION_ID) return reply('This bot is configured for another server.');
+    if (i.type === 2 && i.data?.name === voteAccessCommand.name) {
+      let content;
+      try { content = await changeVoteAccess(env, i); }
+      catch { content = 'Voting access could not be updated. Please try again.'; }
+      return json({type:4,data:{content,flags:64,allowed_mentions:{parse:[]}}});
+    }
     const actor=i.member?.user||i.user;
     env={...env,VOTE_SCOPE:i.guild_id?`guild:${i.guild_id}`:actor?.id?`user:${actor.id}`:'unscoped'};
     const interactive=interactiveResponse(i,env,ctx);

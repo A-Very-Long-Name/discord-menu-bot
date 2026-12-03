@@ -35,11 +35,13 @@ export async function vote(env,i) {
  // Only accept buttons present on this bot-authored message.
  if(i.message?.author?.id!==env.DISCORD_APPLICATION_ID || !i.message?.components?.some(row=>row.components?.some(c=>c.custom_id===i.data.custom_id)))return 'This rating is unavailable.';
  const key=dishKey(dish.name), value=Number(v);
- // A single atomic upsert toggles matching votes to zero; zero means withdrawn.
+ // Check access in the same statement as the vote write. Zero means withdrawn.
  const scope=i.guild_id?`guild:${i.guild_id}`:`user:${user.id}`;
- const result=await env.DB.prepare(`INSERT INTO vote_scope_states(scope_id,school,dish,serving_date,user_id,value) VALUES(?,?,?,?,?,?)
+ const result=await env.DB.prepare(`INSERT INTO vote_scope_states(scope_id,school,dish,serving_date,user_id,value)
+ SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM vote_blocks WHERE guild_id=? AND user_id=?)
  ON CONFLICT(scope_id,school,dish,serving_date,user_id) DO UPDATE SET value=CASE WHEN vote_scope_states.value=excluded.value THEN 0 ELSE excluded.value END RETURNING value`)
- .bind(scope,dish.school||'sps',key,date,user.id,value).first();
+ .bind(scope,dish.school||'sps',key,date,user.id,value,i.guild_id||'',user.id).first();
+ if(!result)return 'Voting is blocked in this server.';
  const clickedAt=Date.now(),clickedDate=localTime(new Date(clickedAt),school(dish.school||'sps').zone).date;
  await env.DB.prepare('INSERT INTO vote_click_times(scope_id,school,dish,serving_date,user_id,clicked_at,clicked_date) VALUES(?,?,?,?,?,?,?) ON CONFLICT(scope_id,school,dish,serving_date,user_id) DO UPDATE SET clicked_at=excluded.clicked_at,clicked_date=excluded.clicked_date').bind(scope,dish.school||'sps',key,date,user.id,clickedAt,clickedDate).run();
  return `${result.value===0?'Rating removed.':`Rating saved: ${value===1?'👍':value===2?'🤔':'👎'}`}\n${await history({...env,VOTE_SCOPE:scope,SCHOOL_ID:dish.school || 'sps'},dish.name)}`;

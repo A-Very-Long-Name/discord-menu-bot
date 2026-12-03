@@ -65,6 +65,7 @@ Self-hosted existing installations must create the `menu_cache` table using `mig
 | `/foodforall` | `meal`, `date` | Show all schools in one message, with Past ratings and missing-menu notices; no voting buttons or setup required |
 | `/food` | `meal`, `date` | Display lunch or dinner with historical ratings |
 | `/votes` | None | Show current vote states by actual last click date, covering today and the previous two days; visible only to the requester; records isolated by server or personal DM |
+| `/voteaccess` | `user`, `action` (Block or Restore) | Change one member’s menu voting access in this server (requires Manage Server). Existing ratings are kept. |
 
 Examples:
 
