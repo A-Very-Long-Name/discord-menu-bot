@@ -53,3 +53,47 @@ test('external request uses correct meal/date and catches unavailable feeds',asy
  const variables=JSON.parse(new URL(url).searchParams.get('variables'));assert.equal(variables.mealPeriod,16);assert.equal(variables.date,'2026-10-06');assert.ok(menu.available);
  await assert.rejects(loadMenu('dinner','2026-10-06',async()=>new Response('',{status:503}),'deerfield'));
 });
+
+test('Paresky restores a named burger meal only with its roll and no visible main', () => {
+ const date = '2026-12-14';
+ const main = (extras, roll = true, hidden = false) => {
+  const rows = [
+   ['Cheeseburger',true,hidden], ['Lettuce',true], ...(roll ? [['Hamburger Roll',true]] : []),
+   ...extras.map(name=>[name,false]),
+  ];
+  const products = rows.map(([name, ingredient, hide],i)=>({name,sku:String(i),attributes:[
+   {name:'ingredient_item',value:ingredient?'yes':'no'},
+   {name:'is_hide_from_web_menu',value:hide?'yes':'no'},
+  ]}));
+  const stations = [{id:230457,skus:{simple:products.map(p=>p.sku)}}];
+  const data = {data:{getLocationRecipes:{locationRecipesMap:{dateSkuMap:[{date,stations}]},products:{items:products}}}};
+  return items(parseElevate(data,'andover','dinner',date),'Entrée');
+ };
+ assert.deepEqual(main(['French Fries']), ['Cheeseburger']);
+ assert.deepEqual(main(['French Fries'],false), []);
+ assert.deepEqual(main(['French Fries'],true,true), []);
+ assert.deepEqual(main(['Carne Asada']), ['Carne Asada']);
+});
+
+test('Meatless alternatives and toppings do not displace a main or become dessert', () => {
+ assert.deepEqual(classify(["Vegetable Shepherd's Pie", "Beef Shepherd's Pie", 'Vegan Grilled Cheese',
+  'Black Bean Patty','Lentil Sloppy Joe','Cauliflower Wrap','Steamed Rice','Cookies']),
+  [{name:'Entrée',items:["Beef Shepherd's Pie"]},{name:'Sides',items:['Steamed Rice']},{name:'Dessert',items:['Cookies']}]);
+ const date='2026-12-16';
+ const events=[{title:'Lunch',start_date:date+' 11:30:00',description:'Grilled Cheese<br>Rice-GF<br>Pasta/Marinara/Rice<br>Vegan Grilled Cheese'}];
+ assert.deepEqual(items(parsePeddie({events},'lunch',date),'Entrée'),['Grilled Cheese']);
+});
+
+test('Lawrenceville supports heading-styled meals, banquet courses and closures', () => {
+ const rows=['Lunch','Soup: Potato','Italian Beef Sandwich','Tortellini','Onion Rings','Carrots',
+  'Dinner','Tossed Caesar Salad','Grilled Steaks','Seared Chicken Breast','Ravioli with Pesto','Roasted Potatoes','Green Beans','Dessert'];
+ const html='<h2>Tuesday, December 15</h2>'+rows.map(x=>'<h3>'+x+'</h3>').join('')+
+   '<h2>Wednesday, December 16</h2><h3>Dinner</h3><p>Closed</p>';
+ const lunch=parseLawrenceville(html,'lunch','2026-12-15');
+ const dinner=parseLawrenceville(html,'dinner','2026-12-15');
+ assert.deepEqual(items(lunch,'Entrée'),['Italian Beef Sandwich']);
+ assert.deepEqual(items(lunch,'Sides'),['Onion Rings','Carrots']);
+ assert.deepEqual(items(dinner,'Entrée'),['Grilled Steaks','Seared Chicken Breast']);
+ assert.deepEqual(items(dinner,'Sides'),['Roasted Potatoes','Green Beans']);
+ assert.equal(parseLawrenceville(html,'dinner','2026-12-16').closed,true);
+});

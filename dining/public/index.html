@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1019">
+  <title>School Dining · Daily Menu</title>
+  <meta name="description" content="Lunch, dinner, and dining hours at ten schools. Choose a school to see its daily menu in local campus time.">
+  <link rel="icon" href="/dining.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/board.css">
+  <script type="module" src="/board.js"></script>
+</head>
+<body>
+  <main class="board">
+    <header class="masthead">
+      <h1>
+        <button id="campus-button" type="button" aria-haspopup="listbox" aria-controls="campus-list"
+          aria-expanded="false" aria-label="Choose school">
+          <strong id="school-title">SPS</strong><strong id="school-compact">SPS</strong>
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#right"></use></svg>
+        </button>
+        <span>Dining</span>
+      </h1>
+      <div id="campus-panel" hidden>
+        <div class="picker-title" id="choose-title">Choose a school</div>
+        <div id="campus-list" role="listbox" aria-labelledby="choose-title"></div>
+      </div>
+      <nav class="date-nav" aria-label="Menu date">
+        <button type="button" id="previous" aria-label="Previous day" title="Previous day">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#left"></use></svg>
+        </button>
+        <label class="date-picker">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#calendar"></use></svg>
+          <span id="menu-date" aria-live="polite">Today</span>
+          <input id="date" type="date" aria-label="Choose a menu date">
+        </label>
+        <button type="button" id="next" aria-label="Next day" title="Next day">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#right"></use></svg>
+        </button>
+        <button type="button" id="reset" hidden>Today</button>
+      </nav>
+      <div class="header-right">
+        <div class="clock-block" title="Concord, New Hampshire · Eastern time">
+          <time id="clock">––:––</time>
+          <div id="calendar"></div>
+        </div>
+        <div class="controls">
+          <button type="button" id="theme" aria-label="Switch to light mode">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#sun"></use></svg>
+          </button>
+          <button type="button" id="fullscreen" aria-label="Enter full screen">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#expand"></use></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div class="screen-note" role="status" id="screen-note" hidden>Full screen is unavailable in this window.</div>
+    <noscript>Enable JavaScript or <a href="https://sps.flikisdining.com/">view the FLIK menu</a>.</noscript>
+    <div class="warning" id="warning" hidden>
+      <span role="status" id="warning-text"></span>
+      <button id="retry" type="button">Retry</button>
+    </div>
+    <section class="panels" id="panels" aria-label="Daily menu" aria-busy="true">
+      <div class="coit">
+        <article class="card meal lunch" id="lunch" aria-labelledby="lunch-title"></article>
+        <article class="card meal dinner" id="dinner" aria-labelledby="dinner-title"></article>
+      </div>
+      <article class="card deli" id="deli" aria-labelledby="deli-title"></article>
+      <section class="card week" id="week-card" hidden aria-labelledby="week-title">
+        <div class="card-heading">
+          <h2 id="week-title">This week</h2>
+          <a class="context" id="week-source" rel="noopener noreferrer" target="_blank">
+            <span>Full menu</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg>
+          </a>
+        </div>
+        <div id="week-days" role="group" aria-label="Days of the week"></div>
+        <div class="week-caption"><span id="school-name"></span><span id="station-name"></span></div>
+      </section>
+      <section class="card hours" aria-labelledby="hours-title">
+        <div class="card-heading">
+          <h2 id="hours-title">Dining hours</h2>
+          <span class="context" id="hours-note">Regular hours · ET</span>
+        </div>
+        <div id="hours"></div>
+      </section>
+    </section>
+    <div id="vote-status" class="visually-hidden" role="status"></div>
+    <section class="card break" hidden id="break" aria-labelledby="break-title">
+      <svg class="scene" aria-hidden="true"><use href="/icons.svg#lunch"></use></svg>
+      <h2 id="break-title"></h2>
+      <p id="break-message"></p>
+      <a id="break-link" target="_blank" rel="noopener noreferrer">View on FLIK
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg>
+      </a>
+    </section>
+  </main>
+  <template id="menu-card">
+    <div class="card-heading">
+      <h2></h2>
+      <a class="context" target="_blank" rel="noopener noreferrer">
+        <span></span>
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg>
+      </a>
+    </div>
+    <div class="feature">
+      <div class="primary">
+        <h3></h3>
+        <ul class="main-items"></ul>
+      </div>
+      <svg class="scene" aria-hidden="true"><use></use></svg>
+    </div>
+    <div class="details"></div>
+    <p class="partial" hidden>More items may be added.</p>
+  </template>
+</body>
+</html>

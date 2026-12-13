@@ -12,22 +12,30 @@ Choose **Add to My Apps** for personal use or **Add to Server** for a shared ser
 
 Personal DM reminders also require Discord to allow the bot to send you direct messages. Setup checks delivery; if Discord blocks it, your school remains saved and reminders are disabled until you retry setup. Personal installation alone does not guarantee DM access.
 
+## Web dining board
+
+[Open the dining board](https://sps-dining.sps-menu-bot.workers.dev/) · [Screenshots and deployment guide](dining/README.md)
+
+Select a school in the upper left to see lunch, dinner and dining hours in campus time. The board remembers your choice on this device. Choose a date, then share the address to open the same day and school. You can also select a school below.
+
+The public SPS board shows live, anonymous entrée totals from one approved Discord server. Voting stays in Discord. Other campuses show menu and service information only. The board runs as a separate Cloudflare Worker. Both the bot and board can run independently.
+
 ## Supported schools
 
 | School | Menu selection | Local timezone |
 | --- | --- | --- |
-| Cate School | Hot Lunch/Dinner Offerings | America/Los_Angeles |
-| Deerfield Academy | Main entrée, sides, and dessert | America/New_York |
-| Groton School | Main entrée, sides, and dessert from the main meal | America/New_York |
-| The Lawrenceville School | Published daily lunch/dinner main items and sides | America/New_York |
-| The Loomis Chaffee School | Grill Main: first item as Entrée, remaining items as Sides | America/New_York |
-| Peddie School | Published lunch/dinner menu events | America/New_York |
-| Phillips Academy Andover | Paresky Dining, 2nd Floor Home Zone | America/New_York |
-| St. Paul's School | Coit Entrée, Sides, Dessert; weekday lunch also includes Grab ’n Go Deli Bar sandwiches | America/New_York |
-| The Taft School | Horace Dutton Taft, Home Zone | America/New_York |
-| Western Reserve Academy | First three public weekly menu slides; BRAVO, Pioneer Plates and Inspired Eats; exclude V2 and everyday staples | America/New_York |
+| [Cate School](https://sps-dining.sps-menu-bot.workers.dev/?school=cate) | Hot Lunch/Dinner Offerings | America/Los_Angeles |
+| [Deerfield Academy](https://sps-dining.sps-menu-bot.workers.dev/?school=deerfield) | Main entrée, sides, and dessert | America/New_York |
+| [Groton School](https://sps-dining.sps-menu-bot.workers.dev/?school=groton) | Main entrée, sides, and dessert from the main meal | America/New_York |
+| [The Lawrenceville School](https://sps-dining.sps-menu-bot.workers.dev/?school=lawrenceville) | Published daily lunch/dinner main items and sides | America/New_York |
+| [The Loomis Chaffee School](https://sps-dining.sps-menu-bot.workers.dev/?school=loomis) | First Grill Main item as entrée, remaining items as sides | America/New_York |
+| [Peddie School](https://sps-dining.sps-menu-bot.workers.dev/?school=peddie) | Published lunch/dinner menu events | America/New_York |
+| [Phillips Academy Andover](https://sps-dining.sps-menu-bot.workers.dev/?school=andover) | Paresky Dining, 2nd Floor Home Zone | America/New_York |
+| [St. Paul's School](https://sps-dining.sps-menu-bot.workers.dev/?school=sps) | Coit entrées, sides and dessert, plus weekday Grab ’n Go sandwiches | America/New_York |
+| [The Taft School](https://sps-dining.sps-menu-bot.workers.dev/?school=taft) | Horace Dutton Taft, Home Zone | America/New_York |
+| [Western Reserve Academy](https://sps-dining.sps-menu-bot.workers.dev/?school=wra) | BRAVO, Pioneer Plates and Inspired Eats from the first three weekly menu slides | America/New_York |
 
-Selections focus on the main meal, excluding unrelated stations and special accommodation sections. Where sources lack explicit categories, conservative rules infer mains and sides. Availability depends on the dates published by each school. See [School sources and parsing rules](SCHOOL_SOURCES.md) for source links and limitations. Sources were checked on October 6, 2026.
+Selections focus on the main meal, excluding unrelated stations and special accommodation sections. Where sources lack explicit categories, conservative rules infer mains and sides. Availability depends on the dates published by each school. See [School sources and parsing rules](SCHOOL_SOURCES.md) for source links and limitations. The hosted board was checked against all ten sources on December 13, 2026.
 
 ## Quick start
 
@@ -111,7 +119,7 @@ Each entrée has **Like 👍**, **fine 🤔**, and **Dislike 👎** buttons with
 
 Every new menu shows historical totals within the current server or personal DM across menu dates. Approval is Likes / (Likes + Fine + Dislikes). Ratings are isolated by school AND by each server or personal DM. Personal messages label the summary **Personal ratings**, and includes only ratings from that personal DM. Server menus include only that server’s ratings. Loomis has one rating row for the first Grill Main item.
 
-Other messages retain their snapshot until interacted with. `/votes` privately shows current saved states (including withdrawn votes), not a chronological log of every button click. Its three-day range uses the actual last click date in the school's timezone. Each line also labels the menu date. Older records without a recorded click timestamp are excluded; they still contribute to dish ratings. Each server and each personal DM has its own history. Historical totals, button counts, toggling, and Past ratings are isolated in the same scope. Older votes without a recorded source are preserved in the legacy database, but are excluded from both current ratings and vote history because their server/DM cannot be determined. Existing self-hosted installations must apply `migrate-vote-scopes.sql` once before deploying this update.
+Other Discord messages retain their snapshot until interacted with. An open SPS web board receives anonymous count updates immediately after successful votes in the approved server. `/votes` privately shows current saved states (including withdrawn votes), not a chronological log of every button click. Its three-day range uses the actual last click date in the school's timezone. Each line also labels the menu date. Older records without a recorded click timestamp are excluded; they still contribute to dish ratings. Each server and each personal DM has its own history. Historical totals, button counts, toggling, and Past ratings are isolated in the same scope. Older votes without a recorded source are preserved in the legacy database, but are excluded from both current ratings and vote history because their server/DM cannot be determined. Existing self-hosted installations must apply `migrate-vote-scopes.sql` once before deploying this update.
 
 ## Self-hosting
 

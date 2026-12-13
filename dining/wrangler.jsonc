@@ -1,0 +1,8 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "sps-dining",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-09",
+  "workers_dev": true,
+  "assets": { "directory": "./public" }
+}
