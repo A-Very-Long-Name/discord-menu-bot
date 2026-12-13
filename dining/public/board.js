@@ -1,12 +1,12 @@
-import { addDays, campusTime, clockLabel, defaultDay, isServing, weekday, weekStart } from './dates.js';
-import { initialCampus, periodStart } from './schools.js';
+import { addDays, campusTime, clockLabel, defaultDay, isServing, weekday } from './dates.js';
+import { hoursPanel, initialCampus, periodStart } from './schools.js';
 import { schoolPicker } from './picker.js';
 import { RatingFeed } from './live.js';
+import { themeClock } from './theme.js';
 
 const el = id => document.getElementById(id);
 const fmt = opts => new Intl.DateTimeFormat('en-US', opts);
 let currentTime, currentDate;
-const shortDay = fmt({timeZone:'UTC', weekday:'short'});
 const menuDate = fmt({ timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 const monthDay = fmt({ timeZone: 'UTC', month: 'short', day: 'numeric' });
 const services = { lunch: 'Lunch', dinner: 'Dinner', deli: 'Grab ’n Go' };
@@ -148,15 +148,34 @@ function hoursLabel(hours) {
 function renderHours(clock) {
   const section = el('hours');
   section.replaceChildren();
-  const sps = campus.id === 'sps';
-  const slots = sps ? ['lunch', 'deli', 'dinner'] : ['lunch', 'dinner'];
-  if (day?.hours.hall) slots.push('hall');
+  const panel = hoursPanel(campus, day);
+  const sps = panel.kind === 'sps';
+  if (sps) delete el('panels').dataset.hours;
+  else el('panels').dataset.hours = panel.kind;
+  el('hours-title').textContent = panel.title;
+  el('hours-note').hidden = panel.kind === 'source';
+  el('venue-label').hidden = !panel.venue;
+  el('venue-label').textContent = panel.venue ?? '';
+  el('service-info').hidden = !panel.info;
+  el('service-info').textContent = panel.info ?? '';
+  const link = el('school-url');
+  link.hidden = !panel.url;
+  if (panel.url) {
+    link.href = panel.url;
+    link.setAttribute('aria-label', 'Open full menu for ' + campus.name);
+    link.querySelector('span').textContent = campus.id === 'wra' ? 'Weekly menu' : 'Full menu';
+  } else link.removeAttribute('href');
+  if (panel.location) {
+    const row = tag('div', '', 'service hall');
+    row.append(icon('hall'), tag('span', panel.location, 'name'));
+    section.append(row);
+  }
   const icons = {lunch:'sun', deli:'bag', dinner:'moon', hall:'hall'};
   let fallback = false;
-  for (const key of slots) {
+  for (const key of panel.slots) {
     const entry = day?.[key];
     const hours = day?.hours[key];
-    const name = key === 'hall' ? 'Building hours' : key === 'deli' ? services[key] :
+    const name = key === 'hall' ? campus.hall : key === 'deli' ? services[key] :
       (sps ? 'Coit ' : '') + (entry?.state === 'brunch' ? 'Brunch' : services[key]);
     const row = tag('div', '', 'service ' + key);
     row.append(icon(icons[key]), tag('span', name, 'name'));
@@ -179,37 +198,6 @@ function renderHours(clock) {
   const west = campus.zone === 'America/Los_Angeles';
   el('hours-note').textContent = fallback ? 'Regular hours · ' + (west ? 'PT' : 'ET') :
     west ? 'Pacific time' : 'Eastern time';
-}
-
-function renderWeek() {
-  if (campus.id === 'sps') return;
-  const first = weekStart(selected, campus.weekStartsOn);
-  const container = el('week-days');
-  el('week-title').textContent = 'Week of ' + monthDay.format(new Date(first + 'T12:00:00Z'));
-  el('week-source').hidden = !day?.lunch?.url;
-  if (day?.lunch.url) el('week-source').href = day.lunch.url;
-  el('school-name').textContent = campus.name;
-  el('station-name').textContent = campus.station;
-  if (container.dataset.first !== first) {
-    container.replaceChildren();
-    for (let i = 0; i < 7; i++) {
-      const date = addDays(first, i);
-      const d = new Date(date + 'T12:00:00Z');
-      const button = tag('button');
-      button.type = 'button';
-      button.dataset.date = date;
-      button.setAttribute('aria-label', menuDate.format(d));
-      button.append(tag('span', shortDay.format(d)), tag('strong', String(d.getUTCDate())));
-      button.onclick = () => navigate(date, { manual:true });
-      container.append(button);
-    }
-    container.dataset.first = first;
-  }
-  for (const button of container.children) {
-    const date = button.dataset.date;
-    button.setAttribute('aria-pressed', String(date === selected));
-    button.disabled = !valid(date);
-  }
 }
 
 // Update only the changed text. No menu requests, page navigation, or card
@@ -269,7 +257,6 @@ function render(data, warning = '', disconnected = false) {
     for (const key of serviceKeys()) {
       renderCard(key, day?.[key] ?? { state: warning ? 'error' : 'loading' });
     }
-    renderWeek();
     renderHours(schoolTime());
   }
   el('warning').hidden = !warning;
@@ -372,7 +359,6 @@ function setCampus(next, first = false) {
   const sps = campus.id === 'sps';
   el('deli').hidden = !sps;
   if (!sps) el('deli').replaceChildren();
-  el('week-card').hidden = sps;
   el('vote-status').textContent = '';
   el('panels').dataset.campus = campus.id;
   el('break-link').firstChild.textContent = sps ? 'View on FLIK ' : 'Open full menu ';
@@ -388,6 +374,7 @@ function setCampus(next, first = false) {
 
 function updateClock() {
   const now = new Date(), clock = schoolTime(now);
+  syncTheme(now.getTime());
   el('clock').dateTime = now.toISOString();
   el('clock').textContent = currentTime.format(now);
   if (previousClock?.date !== clock.date) {
@@ -438,20 +425,24 @@ function setControl(id, label, symbol) {
   button.title = label;
   button.querySelector('use').setAttribute('href', '/icons.svg#' + symbol);
 }
-function switchTheme(theme) {
+let storage;
+try { storage = window.localStorage; } catch {}
+const campusTheme = themeClock(storage);
+function syncTheme(now, toggle = false) {
+  const theme = campusTheme(campus, now, toggle);
+  const root = document.documentElement;
+  if (root.dataset.theme === theme) return;
+  // Apply the first theme immediately. Crossfade subsequent changes without a
+  // snapshot overlay, so clicks during a sunrise/sunset transition still work.
+  root.classList.toggle('theme-fade', !!root.dataset.theme && !document.hidden);
   const light = theme === 'light';
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  root.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]').content = light ? '#edf3f8' : '#0a1019';
+  el('favicon').href = light ? '/dining-light.svg' : '/dining.svg';
   setControl('theme', light ? 'Switch to dark mode' : 'Switch to light mode', light ? 'moon' : 'sun');
+  el('theme').title += ' · Automatic again at the next sunrise or sunset';
 }
-let theme = 'dark';
-try { theme = localStorage.getItem('sps-dining-theme') || theme; } catch {}
-switchTheme(theme);
-el('theme').onclick = () => {
-  theme = theme === 'light' ? 'dark' : 'light';
-  switchTheme(theme);
-  try { localStorage.setItem('sps-dining-theme', theme); } catch {}
-};
+el('theme').onclick = () => syncTheme(Date.now(), true);
 const screenRoot = document.documentElement;
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const enter = screenRoot.requestFullscreen ?? screenRoot.webkitRequestFullscreen;

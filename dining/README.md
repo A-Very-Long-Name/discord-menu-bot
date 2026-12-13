@@ -8,11 +8,14 @@ The board puts lunch, dinner and service hours on one screen. Anyone with a brow
 
 ## Find a menu
 
-Select the school name at the upper left. The list follows the Discord app’s alphabetical order. Use the arrow keys to browse, Enter to select and Escape to dismiss. The school you choose and the light or dark theme stay in this browser. A school link takes priority over your saved choice for that visit.
+Select the school name at the upper left. The list follows the Discord app’s alphabetical order. Use the arrow keys to browse, Enter to select and Escape to dismiss. The browser remembers your school. A school link takes priority over your saved choice for that visit.
 
 - Share a school with [`?school=cate`](https://sps-dining.sps-menu-bot.workers.dev/?school=cate). Use the date picker or arrows to choose a day, then copy the address to share [a particular meal day](https://sps-dining.sps-menu-bot.workers.dev/?school=taft&date=2026-12-15). Existing `?date=YYYY-MM-DD` links open SPS.
 - The automatic view rolls both cards forward at **8 PM campus time**. Cate uses Pacific time. All other campuses use Eastern time. A chosen date stays fixed until you return to today or select **Auto**.
-- The link at the top of a meal opens the school’s source. SPS keeps its weekday sandwich card. Other schools have a seven-day navigator in that space. Full screen is available where the browser permits it.
+- Select the dining hall on a meal card to open the school’s menu. SPS keeps its Grab ’n Go card and three service rows. Other campuses show a full-width panel below the menu. Lunch and dinner times line up with the meal cards on larger screens and stack on phones.
+- The board and its tab icon switch to light mode at sunrise and dark mode at sunset. The sun or moon button overrides the theme for this school until the next sunrise or sunset. Changing the menu date has no effect on the theme. The browser estimates daylight from the campus location using [NOAA’s solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), without requesting your location. Full screen is available where the browser permits it.
+
+![The Taft School with service hours aligned under lunch and dinner](screenshots/school-hours.jpg)
 
 ## What each campus shows
 
@@ -29,7 +32,7 @@ Select the school name at the upper left. The list follows the Discord app’s a
 | [The Taft School](https://taft.mydininghub.com/en/location/horace-dutton-taft) | Horace Dutton Taft, Home Zone | Published standard and special schedules |
 | [Western Reserve Academy](https://docs.google.com/presentation/d/1xHWF4RymuEc51msed9bs7XyhH-6N4OHg4dAH8cOofuA/edit) | First three slides, matched to the Monday of the requested week | The deck has no reliable meal times |
 
-**Not posted** means a meal time is unavailable. Separate building hours describe access to the venue. **Regular hours** are estimates from a published timetable and cannot trigger **Serving now**. A closure, a brunch substitution, a missing menu and a failed request have distinct displays. WRA never fills a missing week with last week’s menu. [Source notes and selection rules](../SCHOOL_SOURCES.md) explain the limits of inferred categories.
+**Not posted** means a meal time is unavailable. When only **Building hours** are available, the panel shows when the venue is open. If a school provides no times, the panel identifies the dining hall and links to the menu. **Regular hours** are estimates from a published timetable and cannot trigger **Serving now**. A closure, a brunch substitution, a missing menu and a failed request have distinct displays. WRA never fills a missing week with last week’s menu. [Source notes and selection rules](../SCHOOL_SOURCES.md) explain the limits of inferred categories.
 
 ## Live SPS ratings
 

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a1019">
   <title>School Dining · Daily Menu</title>
   <meta name="description" content="Lunch, dinner, and dining hours at ten schools. Choose a school to see its daily menu in local campus time.">
-  <link rel="icon" href="/dining.svg" type="image/svg+xml">
+  <link id="favicon" rel="icon" href="/dining.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/board.css">
   <script type="module" src="/board.js"></script>
 </head>
@@ -66,22 +66,17 @@
         <article class="card meal dinner" id="dinner" aria-labelledby="dinner-title"></article>
       </div>
       <article class="card deli" id="deli" aria-labelledby="deli-title"></article>
-      <section class="card week" id="week-card" hidden aria-labelledby="week-title">
-        <div class="card-heading">
-          <h2 id="week-title">This week</h2>
-          <a class="context" id="week-source" rel="noopener noreferrer" target="_blank">
-            <span>Full menu</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg>
-          </a>
-        </div>
-        <div id="week-days" role="group" aria-label="Days of the week"></div>
-        <div class="week-caption"><span id="school-name"></span><span id="station-name"></span></div>
-      </section>
       <section class="card hours" aria-labelledby="hours-title">
         <div class="card-heading">
           <h2 id="hours-title">Dining hours</h2>
+          <span id="venue-label" hidden></span>
           <span class="context" id="hours-note">Regular hours · ET</span>
+          <a class="context" id="school-url" rel="noopener noreferrer" target="_blank" hidden>
+            <span>Full menu</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg>
+          </a>
         </div>
         <div id="hours"></div>
+        <p id="service-info" hidden></p>
       </section>
     </section>
     <div id="vote-status" class="visually-hidden" role="status"></div>

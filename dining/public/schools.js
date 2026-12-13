@@ -27,3 +27,24 @@ export const campusById = id => campuses.find(item => item.id === id);
 export const initialCampus = (link, saved) => campusById(link) ?? campusById(saved) ?? campusById('sps');
 export const periodStart = (campus, date) =>
   campus.period === 'week' ? weekStart(date, campus.weekStartsOn) : date;
+
+// Keep times with their source. A building window never implies meal service.
+export function hoursPanel(campus, day) {
+  if (campus.id === 'sps') return { kind: 'sps', title: 'Dining hours', slots: ['lunch', 'deli', 'dinner'] };
+  const slots = ['lunch', 'dinner'];
+  const venue = campus.name + ' · ' + campus.station;
+  const url = day?.lunch.url || day?.dinner.url;
+  if (!day || slots.some(key => day.hours[key])) {
+    return { kind: 'meals', title: 'Dining hours', slots, venue, url };
+  }
+  if (day.hours.hall) {
+    return { kind: 'building', title: 'Building hours', slots: ['hall'], venue, url,
+      info: 'Individual meal times are not posted.' };
+  }
+  if (slots.some(key => ['closed', 'notice'].includes(day[key].state))) {
+    return { kind: 'meals', title: 'Dining hours', slots, venue, url };
+  }
+  return { kind: 'source', title: campus.name, slots: [], url,
+    location: campus.id === 'wra' ? campus.station : campus.hall,
+    info: slots.some(key => day[key].state === 'error') ? 'Meal times unavailable.' : 'Meal times are not posted.' };
+}
