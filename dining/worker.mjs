@@ -104,7 +104,7 @@ export async function loadWeek(date, fetcher = fetch) {
 // enter the edge cache. Old clients can keep using the original SPS week URL.
 async function cachedPeriod(url, campus, date, cache, ctx, fetcher) {
   const start = periodStart(campus, date);
-  const key = new Request(url.origin + '/api/menu?v=3&school=' + campus.id + '&date=' + start);
+  const key = new Request(url.origin + '/api/menu?v=4&school=' + campus.id + '&date=' + start);
   try {
     const hit = await cache?.match(key);
     if (hit) return await hit.json();

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
 import { schoolIds } from '../src/dashboard.mjs';
 import { school } from '../src/schools.mjs';
-import { campuses, campusById, initialCampus, periodStart } from './public/schools.js';
+import { campuses, campusById, hoursPanel, initialCampus, periodStart } from './public/schools.js';
 import { campusTime, defaultDay, isServing } from './public/dates.js';
 import { eventHours, locationHours, locationSchedules, regularHours } from './other-hours.mjs';
 import { campusMenus } from './menus.mjs';
@@ -148,6 +148,56 @@ test('FLIK closes a meal explicitly, keeps venue hours separate and excludes oth
     {date,menu_items:[{is_section_title:true,text:'Pizza'},{food:{name:'Cheese Pizza'}}]},
   ]}));
   assert.equal(alt.days.find(d => d.date === date).dinner.state,'other');
+});
+
+const cateVenue = {
+  slug: 'cate-school-high-school', tue_start: '07:00:00', tue_end: '21:00:00',
+  operating_days_by_menu_type: [
+    {menu_type_name:'Snack', tue_start:'10:00:00', tue_end:'11:00:00'},
+    {menu_type_name:'Lunch', tue_start:'11:30:00', tue_end:'13:30:00',
+      sun_start:'10:30:00', sun_end:'12:30:00', sat_start:'10:30:00', sat_end:'12:30:00'},
+    {menu_type_name:'Dinner', tue_start:'17:00:00', tue_end:'19:00:00'},
+  ],
+};
+
+test('Cate uses FLIK meal periods in local time, separate from building and snack hours', async () => {
+  const cate = campusById('cate');
+  const data = await campusMenus(cate,date, url => url.endsWith('/schools/')
+    ? Response.json([cateVenue]) : source('cate')(url));
+  const day = data.days.find(d => d.date === date);
+  assert.deepEqual(day.hours.hall, {start:420,end:1260});
+  assert.deepEqual(day.hours.lunch, {start:690,end:810,fallback:true});
+  assert.deepEqual(day.hours.dinner, {start:1020,end:1140,fallback:true});
+  assert.equal(hoursPanel(cate,day).kind, 'meals');
+  assert.equal(isServing({date,minute:720},date,day.hours.lunch,day.lunch), false);
+  assert.deepEqual(regularHours('groton',date,[cateVenue]), {});
+});
+
+test('Cate applies the weekend lunch window to announced brunch only and prefers dedicated hours', async () => {
+  const sun = '2026-10-04', sat = '2026-10-10';
+  const data = await campusMenus(campusById('cate'),date, async url => url.endsWith('/schools/')
+    ? Response.json([cateVenue])
+    : Response.json({days:[{date:sun,menu_items:[{text:'*BRUNCH*'}]},{date:sat,menu_items:[]}]}));
+  const sunday = data.days.find(d => d.date === sun);
+  assert.equal(sunday.lunch.state,'brunch');
+  assert.deepEqual(sunday.hours.lunch,{start:630,end:750,fallback:true});
+  assert.equal(data.days.find(d => d.date === sat).lunch.state,'unpublished');
+  const periods = [...cateVenue.operating_days_by_menu_type,
+    {menu_type_name:'Brunch',sun_start:'10:00:00',sun_end:'12:00:00'}];
+  const schedule = regularHours('cate',sun,[{...cateVenue,operating_days_by_menu_type:periods}]);
+  assert.deepEqual(schedule.brunch,{start:600,end:720,fallback:true});
+  assert.equal(schedule.lunch.start,630);
+});
+
+test('Missing or invalid FLIK meal windows leave only the building schedule', () => {
+  assert.deepEqual(regularHours('cate',date,[{...cateVenue,tue_enabled:false}]), {hall:{closed:true}});
+  for (const periods of [undefined, {}, [], [
+    null, {menu_type_name:'Lunch',tue_enabled:false,tue_start:'11:00:00',tue_end:'13:00:00'},
+    {menu_type_name:'Dinner',tue_start:'19:00:00',tue_end:'17:00:00'},
+  ]]) {
+    const venue = {...cateVenue,operating_days_by_menu_type:periods};
+    assert.deepEqual(regularHours('cate',date,[venue]), {hall:{start:420,end:1260}});
+  }
 });
 
 test('MyDiningHub specials override normal hours, including closed days and weekend brunch', () => {

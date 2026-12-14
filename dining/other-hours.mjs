@@ -1,5 +1,5 @@
 import { weekday } from './public/dates.js';
-import { venueHours } from './hours.mjs';
+import { operatingHours } from './hours.mjs';
 
 const interval = (start, end, regular = true) => ({ start, ...(end == null ? {} : { end }), ...(regular ? { fallback: true } : {}) });
 const midday = (lunch, dinner, brunch) => ({ lunch, dinner, brunch });
@@ -28,8 +28,26 @@ export function regularHours(id, date, venues) {
     return midday(lunch, dinner, !d ? interval(630, 735) : null);
   }
   if (['groton', 'cate'].includes(id)) {
-    const hall = venueHours(venues, id === 'groton' ? 'groton-school' : 'cate-school-high-school', date);
-    return hall ? { hall } : {};
+    const slug = id === 'groton' ? 'groton-school' : 'cate-school-high-school';
+    const venue = venues?.find(v => v?.slug === slug);
+    const hall = operatingHours(venue, date);
+    const result = hall ? { hall } : {};
+    const periods = venue?.operating_days_by_menu_type;
+    if (hall?.closed || !Array.isArray(periods)) return result;
+    let hasBrunch = false;
+    for (const period of periods) {
+      const meal = String(period?.menu_type_name ?? '').trim().toLowerCase();
+      if (!['lunch', 'brunch', 'dinner'].includes(meal)) continue;
+      if (meal === 'brunch') hasBrunch = true;
+      const time = operatingHours(period, date);
+      if (time?.start != null) result[meal] = { ...time, fallback: true };
+    }
+    // Cate labels weekend brunch inside the Lunch feed. Its hours use the
+    // same slot. Only a dated brunch announcement changes the menu label.
+    if (id === 'cate' && (d === 0 || d === 6) && !hasBrunch && result.lunch) {
+      result.brunch = result.lunch;
+    }
+    return result;
   }
   return {};
 }

@@ -43,6 +43,17 @@ test('Venue access is never labelled as lunch or dinner service', () => {
   }
 });
 
+test('Groton gives context for full school days without claiming meal times or changing hall hours', () => {
+  const groton = campusById('groton');
+  const normal = { ...day, date: '2026-12-14', hours: { hall: { start: 420, end: 1140 } } };
+  assert.match(hoursPanel(groton,normal).info, /usually around noon/);
+  assert.deepEqual(hoursPanel(groton,normal).slots, ['hall']);
+  for (const changed of [
+    {date: '2026-12-16'}, {date: '2026-12-19'}, {date: '2026-12-20'},
+    {lunch: {state: 'brunch'}}, {lunch: {state: 'unpublished'}}, {hours: {hall: {closed: true}}},
+  ]) assert.doesNotMatch(hoursPanel(groton,{...normal,...changed}).info, /noon/);
+});
+
 test('Campus solar events stay on their local day, including DST, leap day and late UTC sunsets', () => {
   for (const campus of campuses) {
     for (const date of ['2026-01-01', '2026-03-08', '2026-06-21', '2026-11-01', '2026-12-31', '2028-02-29']) {

@@ -21,16 +21,16 @@ Select the school name at the upper left. The list follows the Discord app’s a
 
 | School and source | Menu | Service hours |
 | --- | --- | --- |
-| [Cate School](https://cate.flikisdining.com/menu/cate-school-high-school) | Hot lunch and dinner offerings | FLIK building hours appear separately |
+| [Cate School](https://cate.flikisdining.com/menu/cate-school-high-school) | Hot lunch and dinner offerings | [FLIK meal schedules](https://cate.api.flikisdining.com/menu/api/schools/) in Pacific time. Weekend brunch uses the lunch window when announced in the lunch menu |
 | [Deerfield Academy](https://deerfield.edu/students/dining-hall-and-stores/menu) | Dining hall entrées, sides and dessert | [Student bulletin](https://deerfield.edu/students/) and [2026–27 terms](https://deerfield.edu/wp-content/uploads/2025/08/CALENDAR_2UP_2627.pdf). Sit-down meals may have only a start time |
-| [Groton School](https://grotonschool.flikisdining.com/menu/groton-school/) | Entrées and their listed sides, plus dessert | FLIK building hours appear separately |
+| [Groton School](https://grotonschool.flikisdining.com/menu/groton-school/) | Entrées and their listed sides, plus dessert | FLIK building hours. [A typical school day](https://www.groton.org/student-life) places lunch around noon. This note appears on full school days with a lunch menu |
 | [The Lawrenceville School](https://sites.google.com/lawrenceville.org/dining-menu/home) | Dated meal sections and banquet menus | Tsai Commons regular schedule |
 | [The Loomis Chaffee School](https://loomischaffee.flikisdining.com/) | First Grill Main item as entrée, remaining items as sides | [Daily Bulletin](https://www.loomischaffee.org/news/daily-bulletin/open-hours) including weekend brunch |
 | [Peddie School](https://peddie.org/events/category/pfs-menus/list) | Full PFS event descriptions, including closures | Timed events for the selected day |
 | [Phillips Academy Andover](https://phillipsacademy.mydininghub.com/en/location/paresky-dining) | Paresky Dining, 2nd Floor Home Zone | Published standard and special schedules |
 | [St. Paul’s School](https://sps.flikisdining.com/) | Coit entrées, sides, dessert and weekday Grab ’n Go | FLIK meal notices and deli hours. Coit lunch starts at 11 AM and normally ends at 1 PM, or 1:15 PM on Wednesday |
 | [The Taft School](https://taft.mydininghub.com/en/location/horace-dutton-taft) | Horace Dutton Taft, Home Zone | Published standard and special schedules |
-| [Western Reserve Academy](https://docs.google.com/presentation/d/1xHWF4RymuEc51msed9bs7XyhH-6N4OHg4dAH8cOofuA/edit) | First three slides, matched to the Monday of the requested week | The deck has no reliable meal times |
+| [Western Reserve Academy](https://docs.google.com/presentation/d/1xHWF4RymuEc51msed9bs7XyhH-6N4OHg4dAH8cOofuA/edit) | First three slides, matched to the Monday of the requested week | The deck gives no service hours. The [2022–23 handbook](https://wracommunications.blob.core.windows.net/documents/Student%20Life%20Office/WRA_StudentHandbook_2023.pdf#page=10) is too old to establish this year’s schedule |
 
 **Not posted** means a meal time is unavailable. When only **Building hours** are available, the panel shows when the venue is open. If a school provides no times, the panel identifies the dining hall and links to the menu. **Regular hours** are estimates from a published timetable and cannot trigger **Serving now**. A closure, a brunch substitution, a missing menu and a failed request have distinct displays. WRA never fills a missing week with last week’s menu. [Source notes and selection rules](../SCHOOL_SOURCES.md) explain the limits of inferred categories.
 

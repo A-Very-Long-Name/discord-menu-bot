@@ -1,4 +1,4 @@
-import { weekStart, zone } from './dates.js';
+import { weekday, weekStart, zone } from './dates.js';
 
 // Public labels only. A test checks every name, hall and time zone against the
 // bot registry. The data source and all private bindings stay on the Worker.
@@ -38,8 +38,11 @@ export function hoursPanel(campus, day) {
     return { kind: 'meals', title: 'Dining hours', slots, venue, url };
   }
   if (day.hours.hall) {
+    // Groton describes a typical full school day, without a serving window.
+    const typicalLunch = campus.id === 'groton' && day.lunch.state === 'menu' &&
+      !day.hours.hall.closed && [1, 2, 4, 5].includes(weekday(day.date));
     return { kind: 'building', title: 'Building hours', slots: ['hall'], venue, url,
-      info: 'Individual meal times are not posted.' };
+      info: typicalLunch ? 'Lunch is usually around noon.' : 'Individual meal times are not posted.' };
   }
   if (slots.some(key => ['closed', 'notice'].includes(day[key].state))) {
     return { kind: 'meals', title: 'Dining hours', slots, venue, url };

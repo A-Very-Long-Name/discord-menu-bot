@@ -54,9 +54,13 @@ export function deliHours(venues, date) {
 }
 
 export function venueHours(venues, slug, date) {
+  return operatingHours(venues?.find(v => v?.slug === slug), date);
+}
+
+export function operatingHours(venue, date) {
   const day = weekdays[weekday(date)].slice(0, 3).toLowerCase();
-  const venue = venues?.find(v => v?.slug === slug);
   if (venue?.[day + '_enabled'] === false) return { closed: true };
+  if (venue?.[day + '_is_24_hours']) return null;
   const start = minutes(venue?.[day + '_start']);
   const end = minutes(venue?.[day + '_end']);
   return start !== null && end !== null && start < end ? { start, end } : null;
