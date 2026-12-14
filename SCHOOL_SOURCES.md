@@ -1,6 +1,17 @@
-# School menu source assessment — October 6, 2026
+# School menu sources
 
-All eight supplied school sites have a readable public menu source. Seven new choices have been added; Loomis was already supported. Including SPS, the app now supports nine schools. No private school credentials are required.
+The Discord bot and [public board](dining/README.md) support ten schools. The original assessment below covers the eight additions reviewed on October 6, 2026. SPS uses Coit and the weekday Grab ’n Go menu. The WRA section describes the weekly slide deck.
+
+## December 13, 2026 verification
+
+The board returned menus or explicit availability states for each school on December 13–16. Source publication varies by date. The school links and service-hour sources are in the [campus table](dining/README.md#what-each-campus-shows).
+
+- At Paresky, a missing main can be recovered from a named cheeseburger or crispy chicken ingredient only when a hamburger roll is also listed at the same station. Hidden ingredients stay excluded.
+- Lawrenceville sometimes formats an entire meal with heading tags. A special dinner can start with a salad, include two meats and a pasta, then list its sides. These cases have regression tests.
+- Peddie may serve grilled cheese as the main. Cate’s vegetable shepherd’s pie stays out of both the featured meats and desserts.
+- The board handles explicit closures and keeps the regular timetable separate from meal-specific reports. WRA dates without a matching deck stay unpublished.
+
+## Original menu assessment
 
 | School | Public source | Selected main station and interpretation | Limitations |
 |---|---|---|---|
@@ -27,7 +38,7 @@ All nine schools' lunch and dinner sources were fetched using the final implemen
 
 ## App behavior retained
 
-- Setup, reminders, /food, /votes, English copy, footer, three-state voting and historical school-wide totals use the existing flow.
+- Setup, reminders, /food, /votes, English copy, footer, three-state voting and historical totals retain their current server or personal DM scope.
 - Multiple genuine entrées receive one button group each (up to five); Loomis remains one entrée/one group.
 - Dates outside a source's published range show no published menu, never a different day's menu.
 - Cate uses Pacific school time; the other schools use America/New_York. Sunday lunch reminders remain disabled; dinner reminders run daily. Breakfast and brunch remain unsupported.

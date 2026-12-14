@@ -8,6 +8,7 @@ import {lunchReminderAllowed} from './schools.mjs';
 import {school} from './schools.mjs';
 import {bindingFor} from './setup.mjs';
 import {ratedPayload, vote, refreshRatings} from './ratings.mjs';
+import {notifyDining} from './dining-updates.mjs';
 import {recentVoteMessages} from './votes.mjs';
 import {VOTE_ACCESS_SCHEMA, changeVoteAccess, voteAccessCommand} from './vote-access.mjs';
 import {MEALS, localTime, scheduledMeal, queryDate, defaultQueryMeal, defaultQueryDate, greeting, loadMenu, payload} from './menu.mjs';
@@ -211,7 +212,9 @@ export default {
     if(i.type===3) {
       ctx.waitUntil((async()=>{
         try {
-          const result=await vote(env,i);
+          const result=await vote(env,i,(guild,schoolId,dish) => {
+            ctx.waitUntil(notifyDining(env,guild,schoolId,dish));
+          });
           if(result.startsWith('Rating saved:')||result.startsWith('Rating removed.')) {
             await discord(`/webhooks/${i.application_id}/${i.token}/messages/@original`,'PATCH',await refreshRatings(env,i.message));
           }

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/>
+  </symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9.1 9.1 0 1 0 10.3 10.3Z"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M4.5 7h15l1 12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2L4.5 7ZM9 10V6a3 3 0 0 1 6 0v4"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="hall" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9h14v12M2 9l10-6 10 6M9 21v-7h6v7"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m13-5v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3m13 5v-3a2 2 0 0 1 2-2h3"/></symbol>
+
+  <!-- The same waterline and pines frame both times of day. -->
+  <g id="shore" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M16 108q29-12 55-4c23 7 40-17 66-14s37 18 64 12l17-3v25H16Z" fill="currentColor" opacity=".075" stroke="none"/>
+    <path d="M16 108q29-12 55-4c23 7 40-17 66-14s37 18 64 12l17-3" opacity=".4"/>
+    <path d="M9 123h224m-210 8h54m90 0h48M51 140h46m42 0h47m-121 9h17m78 0h9" opacity=".55"/>
+    <path d="M96 130h51m-44 7h33m-25 8h18m-8 8h-6" stroke-width="2.2"/>
+    <path d="M14 117q15-5 37-3t35 9m52 0q24-3 40-8t47 0" opacity=".85"/>
+    <g stroke-width="2" fill="currentColor" fill-opacity=".12">
+      <path d="M31 111v-6H21l7-10h-4l7-13 7 13h-4l7 10h-10m19 6v-8H37l9-13h-5l9-17 9 17h-5l9 13H50"/>
+      <path d="M183 112v-8h-12l8-12h-5l9-15 8 15h-4l8 12h-12m22 5v-9h-14l10-15h-6l10-20 10 20h-6l10 15h-14"/>
+    </g>
+  </g>
+  <symbol id="lunch" viewBox="0 0 240 168">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="117" cy="56" r="25" fill="currentColor" fill-opacity=".12" stroke-width="2.8"/>
+      <path d="M117 10v10m0 72v5M71 56h10m72 0h10M94 16l5 9m36 62 3 5m-61-13 9-5m62-36 9-5M77 33l9 5m62 36 9 5M96 93l3-6m36-62 5-9" stroke-width="2.5"/>
+      <path d="M11 61h46c-2-7-6-9-12-8a12 12 0 0 0-23 2c-5-1-9 2-11 6Zm22 6h17m113-22h14m4 0h29q-1-7-9-7c-1-10-16-10-18 0h-4m22 14h18" stroke-width="1.7" opacity=".66"/>
+    </g>
+    <use href="#shore"/>
+  </symbol>
+  <symbol id="dinner" viewBox="0 0 240 168">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M132 19a35 35 0 1 0 23 50 31 31 0 0 1-23-50Z" fill="currentColor" fill-opacity=".12" stroke-width="2.8"/>
+      <path d="M163 26q0 9-8 10 8 1 8 10 1-9 9-10-8-1-9-10Zm-101 8q0 7-6 8 6 0 6 7 1-7 7-7-6-1-7-8Z" stroke-width="1.8"/>
+      <path d="M81 13v6m-3-3h6m101 34v7m-3-3h6M26 51v6m-3-3h6m44 20v6m-3-3h6m123-57v6m-3-3h6" stroke-width="1.8" opacity=".72"/>
+      <path d="M38 30h.1m111-18h.1M61 61h.1M143 51h.1m78-10h.1M172 65h.1M95 85h.1" stroke-width="3"/>
+    </g>
+    <use href="#shore"/>
+  </symbol>
+  <symbol id="deli" viewBox="0 0 200 130">
+    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="110" cy="113" rx="71" ry="6" fill="currentColor" fill-opacity=".08" stroke="none"/>
+      <path d="M43 70q-13-20 11-28l88-26q18-6 27 4 7 9 7 20L59 73q-12 4-16-3Z" fill="currentColor" fill-opacity=".13" stroke-width="2.7"/>
+      <path d="M47 79q0 10 10 7l62-17 8 4 9-9 35-10q11-3 6-11M55 94q-2 17 13 15l105-30q13-4 10-18" stroke-width="2.5"/>
+      <path d="M48 74q-11 8 1 14 5 10 15 4l23-6 8 7 9-12 15-4m13-4 43-12q11-2 5-10M66 102l102-29" stroke-width="2"/>
+      <path d="M69 38q13-2 18 12m10-20q13-2 18 12m11-21q12-1 16 12" stroke-width="2.4"/>
+      <path d="M11 61h17M5 77h22m-6 15h14m8 21h8m87 0h42" opacity=".6" stroke-width="2"/>
+    </g>
+  </symbol>
+</svg>

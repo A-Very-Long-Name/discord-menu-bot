@@ -7,7 +7,7 @@ const hasClass=(n,name)=>(attr(n,'class')||'').split(/\s+/).includes(name);
 function nodes(root,predicate){const result=[];function visit(n){if(predicate(n))result.push(n);for(const c of n.childNodes||[])visit(c)}visit(root);return result;}
 const vegetarian=/\b(vegan|vegetarian|plant[- ]based|tofu|paneer|seitan|impossible|beyond|jack ?fruit)\b/i;
 const condiment=/\b(sauce|gravy|dressing|salsa|mayonnaise|ketchup|mustard|sour cream|guacamole|croutons|shredded cheddar|diced red onion|fresh cilantro|fresh chopped chives|pickle chips)\b|^(scallions?|cheddar|parmesan|basil pesto|pesto|pico de gallo)$/i;
-const protein=/\b(chicken|beef|pork|turkey|lamb|fish|catfish|flounder|haddock|salmon|cod|tilapia|tuna|shrimp|mussels|brisket|steak|ribs?|meatballs?|sausage|ham|corn dogs?|hot dogs?|hamburgers?|shepherd.?s pie)\b/i;
+const protein=/\b(chicken|beef|pork|turkey|lamb|fish|catfish|flounder|haddock|salmon|cod|tilapia|tuna|shrimp|mussels|brisket|steaks?|crab cakes?|ribs?|meatballs?|sausage|ham|corn dogs?|hot dogs?|hamburgers?|cheeseburgers?|carne asada|pepperoni|r(?:eu|ue)ben wrap|shepherd.?s pie)\b/i;
 const dessert=/\b(dessert|cookies?|cake|brownies?|pudding|crisp|ice cream|froyo|pie|krispie|krinkles)\b/i;
 const soup=/\b(soup|chowder|gumbo|bouillon)\b/i;
 const side=/\b(vegetables?|kale|chickpea|rice|potato|potatoes|fries|chips|noodles|macaroni|mac n cheese|corn|broccoli|broccolini|cauliflower|beans?|peas|carrots?|squash|zucchini|greens|collards?|cabbage|asparagus|chard|mushrooms|peppers|onions|ratatouille|calabacitas|lentil|dal|dahl|rolls?|bread|biscuits?|salad|lo mein|rotini|gemelli|penne|pierogis?)\b/i;
@@ -19,12 +19,12 @@ export function classify(items){
  const entree=[],sides=[],sweet=[];
  for(const raw of items){const item=clean(raw).replace(/\s*-\s*GF\b/gi,'');
   if(!item||ignored.test(item)||/\bbar\b/i.test(item)||soup.test(item))continue;
-  if(dessert.test(item)&&!protein.test(item)){sweet.push(item);continue;}
-  if(/(?:vegetable|vegetarian) (?:taco filling|quesadilla|wrap)/i.test(item))continue;
   if(vegetarian.test(item)&&!(/vegetarian/i.test(item)&&/\bbeans\b/i.test(item)))continue;
+  if(/(?:vegetable|vegetarian) (?:taco filling|quesadilla|wrap|shepherd.?s pie|tagine)|\blentil sloppy joe\b|\bblack bean (?:patty|cakes?)\b|cauliflower wrap/i.test(item))continue;
+  if(dessert.test(item)&&!protein.test(item)){sweet.push(item);continue;}
   // Meat in a sauce name is not a main; sauce served "with" a meat dish is part of its name.
   if(condiment.test(item)&&!(/\bwith\b|\bw\//i.test(item)&&protein.test(item)))continue;
-  if(protein.test(item)||/\b(stuffed shells|sloppy joe|lasagna|cheese steak|hoagie|quesadilla|pizza)\b/i.test(item))entree.push(item);
+  if(protein.test(item)||/\b(stuffed shells|sloppy joe|lasagna|cheese steak|grilled cheese|hoagie|quesadilla|pizza)\b/i.test(item))entree.push(item);
   else if(side.test(item))sides.push(item);
  }
  return groups(entree,sides,sweet);
@@ -62,13 +62,22 @@ export function parseLawrenceville(html,meal,date){
   if(/^h[12]$/.test(b.tag))break;
   const normalized=b.text.replace(/\s/g,'').toLowerCase();
   if(['breakfast','brunch','lunch','dinner'].includes(normalized)){active=normalized===meal;continue;}
-  if(active&&b.tag==='p')values.push(b.text);
+  // Google Sites occasionally styles an entire meal as heading 3.
+  if(active&&b.text&&['p','h3'].includes(b.tag))values.push(b.text);
  }
- // Recent menus consistently list two main choices and two sides after Soup.
- const core=values.filter(x=>!/^soup:/i.test(x)).slice(0,4);
+ if(/^closed\b/i.test(values[0]))return result('lawrenceville',meal,date,[],{closed:true});
+ // Usually two mains then two sides. A banquet can start with salad,
+ // add a pasta option and finish with the two sides before the bread.
+ const core=values.filter(x=>!/^soup:/i.test(x));
+ const banquet=core.length>=5&&/\bsalad$/i.test(core[0])&&protein.test(core[1])&&protein.test(core[2]);
+ if(banquet)core.shift();
  if(core.length<4)return result('lawrenceville',meal,date,[],{partial:true});
- const primary=classify(core.slice(0,2));
- return result('lawrenceville',meal,date,groups(primary.filter(g=>g.name==='Entrée').flatMap(g=>g.items),core.slice(2),values.filter(x=>/^dessert$/i.test(x))),{classificationNote:true});
+ const choices=core.slice(0,2);
+ const main=classify(choices).find(g=>g.name==='Entrée')?.items||[];
+ if(/\bbolognese\b/i.test(choices[0])&&!vegetarian.test(choices[0]))main.unshift(choices[0]);
+ const sideIndex=banquet&&core.length>=5&&/^(ravioli|tortellini)\b/i.test(core[2])?3:2;
+ const sides=core.slice(sideIndex,sideIndex+2);
+ return result('lawrenceville',meal,date,groups(main,sides,values.filter(x=>/^dessert$/i.test(x))),{classificationNote:true});
 }
 export function parseDeerfield(html,meal,date){
  const begin=html.indexOf('<div class="dining-hall-menu-shortcode">');
@@ -131,7 +140,7 @@ const GRAPHQL='https://api.elevate-dxp.com/api/mesh/c087f756-cc72-4649-a36f-3a41
 const QUERY=`query getLocationRecipes($campusUrlKey:String!,$locationUrlKey:String!,$date:String!,$mealPeriod:Int,$viewType:Commerce_MenuViewType!){getLocationRecipes(campusUrlKey:$campusUrlKey,locationUrlKey:$locationUrlKey,date:$date,mealPeriod:$mealPeriod,viewType:$viewType){locationRecipesMap{dateSkuMap{date stations{id skus{simple configurable{sku variants}}}}}products{items{name sku attributes{name value}}}}}`;
 export function parseElevate(data,id,meal,date){
  if(data.errors||!data.data?.getLocationRecipes)throw new Error('Elevate menu unavailable');
- const info=data.data.getLocationRecipes,config=school(id),selected=[];
+ const info=data.data.getLocationRecipes,config=school(id),selected=[],ingredients=[];
  const products=new Map((info.products?.items||[]).map(p=>[p.sku,p]));
  const day=info.locationRecipesMap?.dateSkuMap?.find(d=>d.date===date);
  for(const st of day?.stations||[]){
@@ -139,11 +148,21 @@ export function parseElevate(data,id,meal,date){
   const skus=[...(st.skus?.simple||[]),...(st.skus?.configurable||[]).map(x=>x.sku)];
   for(const sku of skus){const p=products.get(sku);if(!p)throw new Error('Elevate product missing');
    const attrs=Object.fromEntries((p.attributes||[]).map(a=>[a.name,a.value]));
-   if(attrs.ingredient_item==='yes'||attrs.is_hide_from_web_menu==='yes')continue;
-   selected.push(attrs.marketing_name||p.name);
+   if(attrs.is_hide_from_web_menu==='yes')continue;
+   const name=attrs.marketing_name||p.name;
+   if(attrs.ingredient_item==='yes')ingredients.push(name);
+   else selected.push(name);
   }
  }
- return result(id,meal,date,classify(selected),{classificationNote:true});
+ const dishes=classify(selected);
+ // Paresky sometimes lists both the burger and its roll as ingredients.
+ // A named sandwich filling with a roll can restore a missing main. Never
+ // promote arbitrary toppings or replace an already listed entrée.
+ if(id==='andover'&&!dishes.some(g=>g.name==='Entrée')&&ingredients.some(x=>/^hamburger roll$/i.test(x))){
+  const mains=ingredients.filter(x=>/^(cheeseburger|crispy chicken)$/i.test(x));
+  if(mains.length)dishes.unshift({name:'Entrée',items:unique(mains)});
+ }
+ return result(id,meal,date,dishes,{classificationNote:true});
 }
 export async function loadExternal(id,meal,date,fetcher){
  const config=school(id);let url=config.url,options={headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)};

@@ -5,9 +5,12 @@
   "scripts": {
     "test": "node --test",
     "deploy": "wrangler deploy",
-    "register": "node --env-file=.env scripts/register.mjs"
+    "register": "node --env-file=.env scripts/register.mjs",
+    "test:live": "node --test dining/check-live.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.1",
+    "miniflare": "5.20260908.0-alpha",
     "wrangler": "^4.0.0"
   },
   "overrides": {

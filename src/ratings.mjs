@@ -25,7 +25,7 @@ export async function ratedPayload(env,menu,failure=false) {
  if(names.length>1)p.embeds[0].description+='\n\nRating buttons follow the entrée order above.';
  return p;
 }
-export async function vote(env,i) {
+export async function vote(env,i,onCommit) {
  const match=/^rate:([a-f0-9]{64}):(\d{4}-\d{2}-\d{2}):(1|2|-1)$/.exec(i.data?.custom_id||'');
  if(!match) return 'Invalid rating button.';
  const [,id,date,v]=match;
@@ -42,6 +42,7 @@ export async function vote(env,i) {
  ON CONFLICT(scope_id,school,dish,serving_date,user_id) DO UPDATE SET value=CASE WHEN vote_scope_states.value=excluded.value THEN 0 ELSE excluded.value END RETURNING value`)
  .bind(scope,dish.school||'sps',key,date,user.id,value,i.guild_id||'',user.id).first();
  if(!result)return 'Voting is blocked in this server.';
+ onCommit?.(i.guild_id, dish.school || 'sps', key);
  const clickedAt=Date.now(),clickedDate=localTime(new Date(clickedAt),school(dish.school||'sps').zone).date;
  await env.DB.prepare('INSERT INTO vote_click_times(scope_id,school,dish,serving_date,user_id,clicked_at,clicked_date) VALUES(?,?,?,?,?,?,?) ON CONFLICT(scope_id,school,dish,serving_date,user_id) DO UPDATE SET clicked_at=excluded.clicked_at,clicked_date=excluded.clicked_date').bind(scope,dish.school||'sps',key,date,user.id,clickedAt,clickedDate).run();
  return `${result.value===0?'Rating removed.':`Rating saved: ${value===1?'👍':value===2?'🤔':'👎'}`}\n${await history({...env,VOTE_SCOPE:scope,SCHOOL_ID:dish.school || 'sps'},dish.name)}`;
