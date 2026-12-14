@@ -149,7 +149,11 @@ li { overflow-wrap: anywhere }
 }
 .ratings { margin-top: .82rem; row-gap: .28rem }
 .counts { color: var(--text); gap: .72rem }
-.approval { border-left: 1px solid var(--line); padding-left: .75rem }
+.rating-value { border-left: 1px solid var(--line); padding-left: .75rem }
+@media (max-width: 980px) {
+  /* Keep the original small-screen line breaks with the shorter label. */
+  .rating-unit { display: inline-block; white-space: pre; min-width: 4.28em }
+}
 .main-items:has(li + li) .ratings { margin-block: .32rem .56rem }
 .several .rating-label { display: none }
 .several h3 { display: flex; align-items: baseline; justify-content: space-between }
@@ -157,10 +161,10 @@ li { overflow-wrap: anywhere }
 @container (max-width: 21rem) {
   .rating-label { display: none }
   .ratings, .counts { gap: .5rem; font-size: .86rem }
-  .approval { padding-left: .5rem }
+  .rating-value { padding-left: .5rem }
 }
 @container (max-width: 13.6rem) {
-  .approval-label { display: none }
+  .rating-unit { display: none }
 }
 @media (min-width: 981px) {
   .several .feature { grid-template-columns: minmax(0, 1fr) }
@@ -172,8 +176,8 @@ li { overflow-wrap: anywhere }
   .several .main-items li + li { margin-top: .55rem }
   .several .main-items .ratings { margin: 0; gap: .55rem }
   .several .counts { gap: .55rem }
-  .several .approval { padding-left: .55rem; text-align: right; min-width: 3.35rem }
-  .several .approval-label { display: none }
+  .several .rating-value { padding-left: .55rem; text-align: right; min-width: 3.35rem }
+  .several .rating-unit { display: none }
 }
 .details {
   border-top: 1px solid var(--line); display: grid; min-height: 33%;
@@ -229,14 +233,11 @@ li { overflow-wrap: anywhere }
 .open .status::before { content: ''; display: inline-block; border-radius: 50%; background: currentColor; width: .45em; height: .45em; vertical-align: .12em; margin-right: .45em }
 
 @media (min-width: 981px) and (max-height: 720px) {
-  :root { --pad: 1rem; --gap: .8rem }
-  .card { padding: .9rem 1.25rem }
   .feature { padding-block: .8rem }
   .details { padding-top: .8rem }
   .scene { max-width: 12rem }
   .service { padding-block: .35rem }
   .coit .details { min-height: 7.9rem }
-  #clock { font-size: 2.25rem }
 }
 /* Reserve space for extra entrée rows on short wall displays. */
 @media (min-width: 981px) and (max-height: 650px) {
@@ -245,16 +246,12 @@ li { overflow-wrap: anywhere }
   .coit .details ul { font-size: 1.2rem }
   .several .main-items li + li { margin-top: .34rem }
   .service { padding-block: .23rem }
-  .card { padding-block: .72rem }
 }
 @media (min-width: 981px) and (max-width: 1199px) {
   .coit .main-items.long:has(li + li) { font-size: 1.7rem }
   .coit .main-items.many:has(li + li) { font-size: 1.46rem }
   .coit .several .main-items:has(li + li) { font-size: 1.14rem }
 
-  .header-right { gap: .65rem }
-  #clock { font-size: 2.2rem }
-  .masthead { grid-template-columns: minmax(0, .85fr) auto 1fr }
   #reset { position: static }
 }
 @media (max-width: 980px) {
@@ -359,7 +356,7 @@ li { overflow-wrap: anywhere }
   .details > div + div { border: none; padding: 0 }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .theme-fade :is(body, .card, .service, .details, .details > div, .approval, #campus-panel,
+  .theme-fade :is(body, .card, .service, .details, .details > div, .rating-value, #campus-panel,
       .masthead button, .date-picker, #venue-label, #school-url) {
     transition: background-color .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease;
   }
@@ -477,10 +474,6 @@ li { overflow-wrap: anywhere }
 @media (min-width: 981px) {
   [data-hours] .details:not(:empty) { min-height: clamp(8.9rem, 20svh, 12.3rem) }
 }
-@media (min-width: 981px) and (max-height: 720px) {
-  .panels[data-hours] { --inset: 1.25rem }
-  [data-hours=meals] #hours { padding: 1.15rem 0 .18rem }
-}
 @media (min-width: 760px) and (max-width: 1100px) {
   [data-hours] .period:not(.unknown) { font-size: clamp(1.18rem, 2vw, 1.4rem) }
   [data-hours] .service { font-size: 1.08rem }
@@ -507,4 +500,55 @@ li { overflow-wrap: anywhere }
   [data-hours] .service.hall .name { white-space: normal }
   #service-info { font-size: .85rem }
   [data-hours=source] .hours h2 { white-space: normal; font-size: .74rem; letter-spacing: .09em }
+}
+
+/* The desktop frame uses the same 1600 × 960 coordinate system as SPS
+   Weather + Air. Scale the frame in CSS so the menu can still grow when
+   a school publishes a long list. Phones retain the stacked layout. */
+@media (min-width: 981px) {
+  :root {
+    --frame-height: 100vh;
+    --unit: min(100vw / 1600, var(--frame-height) / 960);
+    --space-above: max(0px, (var(--frame-height) - 960 * var(--unit)) / 2);
+    --pad: calc(28.8 * var(--unit));
+    --gap: calc(16.32 * var(--unit));
+    font-size: clamp(12px, 18 * var(--unit), 42px);
+  }
+  @supports (height: 100dvh) {
+    :root { --frame-height: 100dvh }
+  }
+  .board {
+    min-height: var(--frame-height);
+    padding-block: calc(var(--pad) + var(--space-above));
+    margin-inline: auto;
+  }
+  .masthead { min-height: calc(75.2 * var(--unit)) }
+  #clock { font-size: calc(51.2 * var(--unit)) }
+  #calendar {
+    font-size: calc(14.76 * var(--unit));
+    line-height: calc(17 * var(--unit));
+    margin-top: calc(6 * var(--unit));
+  }
+  .controls { gap: calc(5 * var(--unit)) }
+  .controls button {
+    min-width: calc(44 * var(--unit)); min-height: calc(42 * var(--unit));
+  }
+  .controls .icon { width: calc(21 * var(--unit)); height: calc(21 * var(--unit)) }
+  /* Weather also has a temperature unit switch between the clock and theme. */
+  .header-right { gap: calc(81 * var(--unit)) }
+  .board, .panels[data-hours] { --inset: calc(20 * var(--unit)) }
+  .panels, .panels[data-hours] {
+    grid-template-rows: minmax(min-content, 1fr) minmax(min-content, calc(250 * var(--unit)));
+  }
+  .card {
+    border-radius: calc(24 * var(--unit));
+    padding: calc(16 * var(--unit)) var(--inset);
+  }
+  .card-heading { align-items: flex-start }
+  .card-heading h2 { font-size: .86rem }
+  [data-hours=building] .hours, [data-hours=source] .hours { grid-template-rows: auto 1fr }
+  [data-hours=meals] #hours { padding-block: .7rem .2rem }
+}
+@media (min-width: 981px) and (max-width: 1199px) and (hover: none) {
+  .board { max-width: calc(1600 * var(--unit)); padding-inline: calc(41.6 * var(--unit)) }
 }

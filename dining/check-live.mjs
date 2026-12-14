@@ -33,7 +33,8 @@ test('committed votes, changes and withdrawals reach open boards, with no public
   const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign','verify']);
   const publicKey = Buffer.from(await crypto.subtle.exportKey('raw', pair.publicKey)).toString('hex');
   const bindings = { PUBLIC_RATINGS_GUILD_ID:guild };
-  let menuRequests = 0, patches = 0;
+  let menuRequests = 0;
+  const patches = [];
   const mf = new Miniflare(convertV4MiniflareOptions({
     host: '127.0.0.1',
     workers: [
@@ -55,10 +56,10 @@ test('committed votes, changes and withdrawals reach open boards, with no public
       { name:'bot', modules:true, script:await code('../src/worker.mjs'), compatibilityDate:'2026-09-09',
         d1Databases:{DB:'test-db'}, bindings:{...bindings,DISCORD_APPLICATION_ID:app,DISCORD_PUBLIC_KEY:publicKey},
         durableObjects:{RATING_ROOM:{...binding,scriptName:'dining'}},
-        outboundService: req => {
+        outboundService: async req => {
           assert.equal(req.method,'PATCH');
           assert.equal(new URL(req.url).hostname, 'discord.com');
-          patches++;
+          patches.push(await req.json());
           return Response.json({});
         } },
     ],
@@ -76,7 +77,8 @@ test('committed votes, changes and withdrawals reach open boards, with no public
     const id = 'rate:' + hash + ':' + date + ':' + value;
     const payload = {type:3,application_id:app,token:'local-interaction',guild_id:guildId,
       member:{user:{id:'test-voter'}},data:{custom_id:id},
-      message:{author:{id:app},components:[{components:[1,2,-1].map(n=>({custom_id:'rate:'+hash+':'+date+':'+n,label:'Test'}))}]}};
+      message:{author:{id:app},embeds:[{fields:[{name:dish,value:'No ratings yet'}]}],
+        components:[{components:[1,2,-1].map(n=>({custom_id:'rate:'+hash+':'+date+':'+n,label:'Test'}))}]}};
     const body = JSON.stringify(payload);
     const sig = await crypto.subtle.sign('Ed25519',pair.privateKey,new TextEncoder().encode(stamp + body));
     const res = await bot.fetch('https://bot.example/interactions',{method:'POST',body,
@@ -99,7 +101,13 @@ test('committed votes, changes and withdrawals reach open boards, with no public
   assert.deepEqual(a.data,b.data);
   const calls = menuRequests;
   const samples = [];
-  for (const [choice, up, fine, down] of [[1,1,0,0],[2,0,1,0],[-1,0,0,1],[-1,0,0,0]]) {
+  const waitForPatch = async index => {
+    const until = Date.now() + 3000;
+    while (!patches[index] && Date.now() < until) await new Promise(resolve => setTimeout(resolve,10));
+    assert.ok(patches[index], 'Discord message was not updated');
+    return patches[index].embeds[0].fields[0].value;
+  };
+  for (const [choice, up, fine, down, rating] of [[1,1,0,0,100],[2,0,1,0,50],[-1,0,0,1,0],[-1,0,0,0,null]]) {
     const all = Promise.all([message(a.ws),message(b.ws)]);
     const start = performance.now();
     await click(choice);
@@ -107,6 +115,8 @@ test('committed votes, changes and withdrawals reach open boards, with no public
       assert.deepEqual(data,{ratings:[{dish:'test tacos',up,fine,down}]});
     }
     samples.push(Math.round(performance.now()-start));
+    const value = await waitForPatch(samples.length - 1);
+    assert.equal(value, rating === null ? 'No ratings yet' : `👍 ${up} · 🤔 ${fine} · 👎 ${down} · ${rating}% rating`);
   }
   assert.equal(menuRequests,calls);
   const pong = message(a.ws);
@@ -117,9 +127,7 @@ test('committed votes, changes and withdrawals reach open boards, with no public
   const record = e => foreignUpdates.push(e.data);
   a.ws.addEventListener('message', record);
   await click(1,'999999999999999999');
-  const until = Date.now() + 3000;
-  while (patches < 5 && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 10));
-  assert.ok(patches >= 5);
+  await waitForPatch(4);
   a.ws.removeEventListener('message', record);
   assert.deepEqual(foreignUpdates, []);
   const verify = message(a.ws);

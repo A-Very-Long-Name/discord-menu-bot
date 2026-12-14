@@ -15,7 +15,7 @@ test('all schools sorted, failed/empty meals preserved, historical ratings read-
  for(const c of cards){assert.deepEqual(c.components,[]);assert.equal(c.embeds[0].fields[0].name,'Past ratings');assert.equal(c.embeds[0].footer.text,'a bot by hydrogen_01');}
  assert.match(cards[0].embeds[0].description,/could not be retrieved/);
  assert.match(cards.find(c=>c.embeds[0].title.startsWith('Peddie')).embeds[0].description,/No menu items/);
- assert.match(cards.find(c=>c.embeds[0].title.startsWith("St. Paul's")).embeds[0].fields[0].value,/👍 3/);
+ assert.match(cards.find(c=>c.embeds[0].title.startsWith("St. Paul's")).embeds[0].fields[0].value,/👍 3 · 🤔 2 · 👎 0 · 80% rating/);
  assert.equal(reads.length,8);
 });
 test('one message preserves every school and attaches full menus when Discord embed limits require shortening',async()=>{

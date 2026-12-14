@@ -2,6 +2,7 @@ import { addDays, campusTime, clockLabel, defaultDay, isServing, weekday } from 
 import { hoursPanel, initialCampus, periodStart } from './schools.js';
 import { schoolPicker } from './picker.js';
 import { RatingFeed } from './live.js';
+import { ratingPercent } from './rating.js';
 import { themeClock } from './theme.js';
 
 const el = id => document.getElementById(id);
@@ -47,24 +48,23 @@ function list(items) {
 }
 
 // Static text only. The Discord bot owns all voting interactions.
-function pastRatings({ up, fine, down }) {
-  const total = up + fine + down;
+function pastRatings({ up, fine = 0, down }) {
+  const rating = ratingPercent({ up, fine, down });
   const result = tag('span', '', 'ratings');
-  result.title = 'All-time ratings on Discord';
-  if (!total) {
+  result.title = 'All-time Discord ratings · Like 100% · Fine 50% · Dislike 0%';
+  if (rating === null) {
     result.textContent = 'No ratings yet';
     return result;
   }
-  const approval = Math.round(100 * up / total);
   result.setAttribute('role', 'img');
   result.setAttribute('aria-label', 'Past ratings on Discord. Like ' + up + ', fine ' + fine +
-    ', dislike ' + down + '. ' + approval + '% approval.');
+    ', dislike ' + down + '. ' + rating + '% rating.');
   const votes = tag('span', '', 'counts');
   for (const [symbol, count] of [['👍', up], ['🤔', fine], ['👎', down]]) {
     votes.append(tag('span', symbol + ' ' + count));
   }
-  const percent = tag('span', approval + '%', 'approval');
-  percent.append(tag('span', ' approval', 'approval-label'));
+  const percent = tag('span', rating + '%', 'rating-value');
+  percent.append(tag('span', ' rating', 'rating-unit'));
   result.append(tag('span', 'Past ratings', 'rating-label'), votes, percent);
   return result;
 }

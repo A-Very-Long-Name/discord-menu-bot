@@ -4,7 +4,22 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { addPastRatings } from './ratings.mjs';
 import { handleRequest } from './worker.mjs';
-import { totals, summary } from '../src/ratings.mjs';
+import { totals, summary, displaySummary } from '../src/ratings.mjs';
+import { ratingPercent } from './public/rating.js';
+
+test('The board, public menus and DMs share a weighted rating and distinguish zero from no votes', () => {
+  for (const [up, fine, down, expected] of [
+    [0,0,0,null], [0,0,1,0], [0,1,0,50], [1,0,0,100], [1,1,0,75],
+    [0,1,1,25], [2,1,1,63], [6,3,1,75], [1,0,2,33], [0,10,0,50],
+  ]) {
+    const counts = {up, fine, down};
+    assert.equal(ratingPercent(counts), expected);
+    const text = `👍 ${up} · 🤔 ${fine} · 👎 ${down} · ${expected}% rating`;
+    assert.equal(summary(counts), expected == null ? 'No ratings yet' : text);
+    assert.equal(displaySummary(counts,true), expected == null ? 'No personal ratings yet' : 'Personal ratings\n' + text);
+  }
+  assert.equal(ratingPercent({up:1,down:1}), 50);
+});
 
 const guild = '123456789012345678';
 const scope = 'guild:' + guild;
@@ -57,7 +72,7 @@ test('Only Coit entrée totals in one SPS guild match Discord, including repeats
     const discord = await totals({ DB:env.RATINGS_DB, VOTE_SCOPE:scope, SCHOOL_ID:'sps' }, name);
     assert.deepEqual(day.lunch.ratings[i], discord);
   }
-  assert.equal(summary(day.lunch.ratings[0]), '👍 2 · 🤔 1 · 👎 1 · 50% approval');
+  assert.equal(summary(day.lunch.ratings[0]), '👍 2 · 🤔 1 · 👎 1 · 63% rating');
   assert.doesNotMatch(JSON.stringify(week), /scope|guild|private-|hidden dish|user_id|serving_date|clicked_at|2026-10-14/);
 });
 

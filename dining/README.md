@@ -2,7 +2,7 @@
 
 [Open the dining board](https://sps-dining.sps-menu-bot.workers.dev/) · [Install the Discord app](https://discord.com/oauth2/authorize?client_id=1547379813101076513) · [Mobile preview](screenshots/campus-mobile.jpg)
 
-The board puts lunch, dinner and service hours on one screen. Anyone with a browser can open it. Discord handles voting and personal reminders.
+The board puts lunch, dinner and service hours on one screen. Anyone with a browser can open it. Discord handles voting and personal reminders. On desktop, the two rows line up with [SPS Weather + Air](https://sps-weather-air.sps-menu-bot.workers.dev/). Long menus can expand to keep every item readable. Phones show the meal cards first, with hours below.
 
 ![The school picker with all ten campuses and their dining halls](screenshots/schools.jpg)
 
@@ -38,7 +38,7 @@ Select the school name at the upper left. The list follows the Discord app’s a
 
 ![SPS menu with read-only, all-time ratings under the entrée](screenshots/sps-live.jpg)
 
-Only SPS displays ratings. The hosted board shows anonymous Like, Fine and Dislike counts from **one approved Discord server**. Approval is the rounded percentage of Likes among active votes. A recurring dish keeps its history across menu dates. The board never returns voter names, individual votes, click dates, server identifiers or DM data.
+Only SPS displays ratings. The hosted board shows anonymous Like, Fine and Dislike counts from **one approved Discord server**. The board and bot use the same [rating calculation](public/rating.js). Each Like contributes 100 points, Fine contributes 50 and Dislike contributes 0. The board shows the rounded average as a percentage. Withdrawals do not count. With no votes, it shows **No ratings yet**. A recurring dish keeps its history across menu dates. The board never returns voter names, individual votes, click dates, server identifiers or DM data.
 
 1. The bot verifies the signed Discord interaction and checks voting access. After D1 commits a vote, change or withdrawal, the bot notifies the board through a private Durable Object binding. Only the selected server and SPS can trigger this step.
 2. The board resolves the selected day’s entrées from the published menu. Its [WebSocket room](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) reads current totals and sends them only to viewers of that dish. A fresh connection gets a snapshot. Browser input is limited to heartbeats.
