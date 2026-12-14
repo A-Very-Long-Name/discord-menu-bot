@@ -1,4 +1,5 @@
 import {school} from './schools.mjs';
+import {ratingPercent} from '../dining/public/rating.js';
 import {localTime} from './menu.mjs';
 import {payload} from './menu.mjs';
 export const dishKey=name=>name.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -9,8 +10,12 @@ export async function totals(env,name) {
  const fine=Number(results.find(r=>r.value===2)?.n||0);
  return {up,down,fine};
 }
-export function summary({up,down,fine=0}) {return up+down+fine?`👍 ${up} · 🤔 ${fine} · 👎 ${down} · ${Math.round(100*up/(up+down+fine))}% approval`:'No ratings yet';}
-export function displaySummary(counts,personal=false){return personal ? (counts.up+counts.down+counts.fine ? 'Personal ratings\n'+summary(counts) : 'No personal ratings yet') : summary(counts);}
+export function displaySummary({up,down,fine=0}, personal=false) {
+ const rating=ratingPercent({up,fine,down});
+ if(rating===null) return personal?'No personal ratings yet':'No ratings yet';
+ return (personal?'Personal ratings\n':'')+`👍 ${up} · 🤔 ${fine} · 👎 ${down} · ${rating}% rating`;
+}
+export function summary(counts) {return displaySummary(counts);}
 export async function history(env,name) {return summary(await totals(env,name));
 }
 export async function ratedPayload(env,menu,failure=false) {
