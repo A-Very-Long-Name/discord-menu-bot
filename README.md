@@ -55,6 +55,8 @@ Select one or more schools in the dashboard, choose your notification times, and
 
 Lunch reminders run Monday–Friday for Western Reserve Academy and Loomis, and Monday–Saturday for the other schools by default. No Sunday lunch or brunch notification is sent. A Saturday with a published brunch replacing an absent lunch is also skipped when the source exposes that meal information. Dinner reminders run daily. Times use the school's local timezone and adjust for daylight saving time. Defaults are 07:00 for lunch and 15:00 for dinner. Use **Turn reminders off** in `/setting` to disable notifications.
 
+**School breaks.** Server and DM reminders only go out when there is food to show. The bot skips holiday notices and closed meals. If a menu is missing or the source is unavailable, it checks again for up to 25 minutes, then stays silent if there are still no items. An SPS Grab ’n Go sandwich counts as a lunch item. Each school and meal is checked separately, so reminders resume automatically without changing your settings. You can still check a missing menu with `/food` or `/foodforall`.
+
 ## Western Reserve weekly menu
 
 The app exports only the first three slides of the public menu deck: Breakfast, Lunch & Brunch, and Dinner. It caches their table data in D1. Every Monday, starting at **06:00 America/New_York**, it retries fetching the current weekly menu before 07:00. If the school has not published the new week or Google is unavailable, it cannot guarantee completion before 07:00. It rejects a mismatched week instead of using the previous week's menu. Queries can fetch the deck on demand if no matching cached week exists.
@@ -178,7 +180,7 @@ The one-minute Cloudflare Cron trigger is already configured. Fresh deployments 
 
 `npm test` runs offline parser, scheduling, setup, signature, and voting tests without posting Discord messages. `npx wrangler deploy --dry-run` checks the Worker build.
 
-School endpoints and page layouts can change. Missing or unpublished menus are reported rather than replaced with a different date. Reminder failures are retried within a bounded delivery window; Cloudflare scheduling is not guaranteed to run at the exact second. D1 delivery records and Discord nonces reduce duplicates, but delivery across services cannot guarantee exactly-once behavior in every failure scenario.
+School endpoints and page layouts can change. Manual queries report missing or unpublished menus for the selected date. Reminder failures are retried within a bounded delivery window. Cloudflare scheduling is not guaranteed to run at the exact second. D1 delivery records and Discord nonces reduce duplicates, but delivery across services cannot guarantee exactly-once behavior in every failure scenario.
 
 The bot may appear offline because it uses HTTP interactions instead of a Gateway presence connection. Commands and reminders can still work.
 

@@ -51,6 +51,26 @@ function clean(s) {
   return String(s ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&')
     .replace(/&nbsp;/g, ' ').replace(/[\r\n]+/g, ' ').trim();
 }
+
+// FLIK posts holidays as menu rows. Some campuses use a plain closure notice.
+function serviceNotice(text) {
+  return /^(?:[\w’' -]*dining(?: hall)? )?(?:is )?closed\b/i.test(text) ||
+    /^no (?:lunch|dinner|meal|food) service\b/i.test(text) ||
+    /^(?:winter|spring|summer|fall|holiday|thanksgiving) (?:vacation|break)[.!]?$/i.test(text);
+}
+function isDish(value) {
+  const name = sectionKey(value);
+  return /[\p{L}\p{N}]/u.test(name) && !serviceNotice(name) &&
+    !/^(?:tbd|n\/?a|none|no menu|(?:main )?entree|sides|dessert)\.?$/.test(name);
+}
+export function reminderAction(menu, age) {
+  if (menu.closed || menu.brunch) return 'skip';
+  if (menu.available && menu.groups.some(g => wantedSection(g.name) && g.items.some(isDish))) return 'send';
+  // Give a late main menu its normal 25 minutes, even if the deli is ready first.
+  if (age < 25 && (!menu.hasNotice || menu.partial || menu.deli?.failed)) return 'retry';
+  return menu.deli?.items?.some(isDish) ? 'send' : 'skip';
+}
+
 function escape(s) { return clean(s).replace(/([\\*_`~|>\[\]])/g, '\\$1').replace(/@/g, '@\u200b'); }
 export function parseMenu(data, meal, date, schoolId = 'sps') {
   menuUrl(meal, date);
@@ -58,9 +78,10 @@ export function parseMenu(data, meal, date, schoolId = 'sps') {
   const day = data.days.find(d => d.date === date);
   if (!day) return {meal, date, available: false, groups: []};
   if (!Array.isArray(day.menu_items)) throw new Error('Menu items schema changed');
+  const rows = day.menu_items.filter(i => i.food?.name || !(i.is_holiday || serviceNotice(clean(i.text))));
   const groups = [];
   let group = {name: 'Menu', items: []};
-  for (const item of [...day.menu_items].sort((a,b) => ((day.menu_info?.[a.menu_id]?.position ?? 0) - (day.menu_info?.[b.menu_id]?.position ?? 0)) || (a.position ?? 0) - (b.position ?? 0))) {
+  for (const item of rows.sort((a,b) => ((day.menu_info?.[a.menu_id]?.position ?? 0) - (day.menu_info?.[b.menu_id]?.position ?? 0)) || (a.position ?? 0) - (b.position ?? 0))) {
     if (isSectionHeader(item)) {
       group = {name: clean(item.text) || 'Menu', items: []}; groups.push(group);
     } else {
@@ -70,12 +91,12 @@ export function parseMenu(data, meal, date, schoolId = 'sps') {
   }
   const nonempty = groups.filter(g => g.items.length);
   const main=nonempty.filter(g=>sectionKey(g.name)==='grill main').flatMap(g=>g.items);
-  const selected=flikSelection(schoolId,day,nonempty) ?? (schoolId==='loomis' ? (main.length ? [
+  const selected=flikSelection(schoolId,{...day,menu_items:rows},nonempty) ?? (schoolId==='loomis' ? (main.length ? [
     {name:'Entrée',items:[main[0]]},
     ...(main.length>1?[{name:'Sides',items:main.slice(1)}]:[])
   ] : []) : nonempty.filter(g=>wantedSection(g.name)));
   return {meal, date, available: nonempty.length > 0, partial: !!day.has_unpublished_menus,
-    school: schoolId, groups: selected};
+    school: schoolId, groups: selected, hasNotice: rows.length < day.menu_items.length};
 }
 async function loadCoit(meal, date, fetcher = fetch, schoolId = 'sps') {
   const url = apiUrl(meal, date, schoolId);
@@ -110,7 +131,7 @@ export async function loadMenu(meal, date, fetcher = fetch, schoolId = 'sps') {
   if(school(schoolId).provider)return loadExternal(schoolId,meal,date,fetcher);
   if (schoolId !== 'sps' || !includeDeli(meal, date)) {
     const menu=await loadCoit(meal,date,fetcher,schoolId);
-    if(meal==='lunch'&&!menu.available&&new Date(date+'T12:00:00Z').getUTCDay()===6){
+    if(meal==='lunch'&&!menu.available&&!menu.hasNotice&&new Date(date+'T12:00:00Z').getUTCDay()===6){
       try{const response=await fetcher(apiUrl('brunch',date,schoolId),{signal:AbortSignal.timeout(8000)});
         if(response.ok){const data=await response.json();const day=data.days?.find(d=>d.date===date);
           if(day?.menu_items?.some(i=>i.food?.name)&&!day.menu_items.some(i=>/in lieu of brunch/i.test(i.text||'')))return {...menu,brunch:true};}
