@@ -11,7 +11,7 @@ import {ratedPayload, vote, refreshRatings} from './ratings.mjs';
 import {notifyDining} from './dining-updates.mjs';
 import {recentVoteMessages} from './votes.mjs';
 import {VOTE_ACCESS_SCHEMA, changeVoteAccess, voteAccessCommand} from './vote-access.mjs';
-import {MEALS, localTime, scheduledMeal, queryDate, defaultQueryMeal, defaultQueryDate, greeting, loadMenu, payload} from './menu.mjs';
+import {MEALS, localTime, scheduledMeal, reminderAction, queryDate, defaultQueryMeal, defaultQueryDate, greeting, loadMenu, payload} from './menu.mjs';
 const API = 'https://discord.com/api/v10';
 const json = value => Response.json(value);
 const reply = content => json({type: 4, data: {content, allowed_mentions: {parse: []}}});
@@ -94,19 +94,23 @@ export async function sendScheduled(env, now = new Date()) {
   if (!claim) return;
   try {
     if(await recentlyQueried(env,due,now)){await env.DB.prepare("UPDATE deliveries SET status='sent' WHERE delivery_key=?").bind(key).run();return;}
-    let menu, failure = false;
+    let menu;
     try { menu = env.SCHOOL_ID==='wra' ? await loadWra(env,due.meal,due.date,env.MENU_FETCHER||fetch) : await loadMenu(due.meal, due.date,env.MENU_FETCHER || fetch,env.SCHOOL_ID || 'sps'); }
-    catch { failure = true; menu = {meal: due.meal, date: due.date, school:env.SCHOOL_ID || 'sps', available: false, groups: []}; }
-    if(due.meal==='lunch'&&menu.brunch){await env.DB.prepare("UPDATE deliveries SET status='sent' WHERE delivery_key=?").bind(key).run();return;}
-    // Retry empty/unavailable menus for 25 minutes before posting one explanatory notice.
-    if (!menu.available && !menu.closed && due.age < 25) {
+    catch { menu = {failed:true, available:false, groups:[]}; }
+    const action = reminderAction(menu, due.age);
+    if (action === 'retry') {
       await env.DB.prepare('UPDATE deliveries SET lease_until=0 WHERE delivery_key=?').bind(key).run();
-      console.warn(`Menu not ready: ${due.date} ${due.meal}`); return;
+      return;
+    }
+    if (action === 'skip') {
+      await env.DB.prepare("UPDATE deliveries SET status='skipped', lease_until=0 WHERE delivery_key=?").bind(key).run();
+      if (menu.failed || menu.deli?.failed) console.warn(`Menu fetch failed: ${env.SCHOOL_ID || 'sps'} ${due.date} ${due.meal}`);
+      return;
     }
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
     const nonce = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2,'0')).join('').slice(0,24);
     const message = await discord(`/channels/${env.DISCORD_CHANNEL_ID}/messages`, 'POST',
-      {...await ratedPayload(env,menu,failure), content: greeting(due.meal), nonce, enforce_nonce: true}, env.DISCORD_BOT_TOKEN);
+      {...await ratedPayload(env,menu), content: greeting(due.meal), nonce, enforce_nonce: true}, env.DISCORD_BOT_TOKEN);
     await env.DB.prepare("UPDATE deliveries SET status='sent', message_id=? WHERE delivery_key=?")
       .bind(message.id, key).run();
     console.log(`Sent ${due.date} ${due.meal}`);
